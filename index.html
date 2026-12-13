@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gameshow – Inventions for the Classroom</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14213d;--bg2:#1d2f55;--ink:#fff8e7;--red:#ef476f;--yel:#ffd166;--mint:#06d6a0;--mut:#9fb0d0;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}
+h1,h2,.big,.hd{font-family:'Baloo 2',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;border-radius:10px;border:0;padding:.55em .9em}
+button{background:var(--bg2);color:var(--ink);cursor:pointer;border:2px solid #34508a}
+button:hover{border-color:var(--yel)}button.pri{background:var(--yel);color:#222;border-color:var(--yel);font-weight:700}
+button.ok{background:var(--mint);color:#032;border-color:var(--mint)}button.no{background:var(--red);border-color:var(--red)}
+input,select,textarea{background:#fff;color:#111}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0;align-items:center}
+.card{background:var(--bg2);border-radius:18px;padding:1.2rem 1.5rem;margin:.7rem 0}
+.big{font-size:clamp(1.4rem,2.6vw,2.4rem);line-height:1.3;font-weight:600}
+.center{text-align:center;padding:1rem}
+/* landing + player */
+.land{max-width:460px;margin:8vh auto;padding:1rem}.land input{width:100%;margin:.4rem 0}
+.bellwrap{display:flex;flex-direction:column;align-items:center;gap:1.2rem;padding:1rem}
+#bell{width:min(78vw,340px);height:min(78vw,340px);border-radius:50%;font:800 clamp(2rem,9vw,3rem) 'Baloo 2';color:#fff;border:10px solid #fff8e7;background:radial-gradient(circle at 35% 30%,#ff8fab,var(--red) 60%,#b3123a);box-shadow:0 14px 0 #8d0f2f;touch-action:manipulation}
+#bell:active{transform:translateY(10px);box-shadow:0 4px 0 #8d0f2f}
+#bell.lock{background:#4a5675;box-shadow:0 14px 0 #2c3650;border-color:#6d7a9c;font-size:1.3rem;padding:1.2rem}
+#bell.win{background:radial-gradient(circle at 35% 30%,#7cf2cf,var(--mint) 60%,#038a67);box-shadow:0 14px 0 #02624a;color:#032}
+.score{font:800 2.2rem 'Baloo 2';color:var(--yel)}
+/* admin */
+#top{position:sticky;top:0;z-index:5}
+#banner{padding:.7rem 1.2rem;background:#0d1730;font:800 clamp(1.3rem,3vw,2.6rem) 'Baloo 2';text-align:center}
+#banner.hit{background:var(--red);animation:pulse .6s 3}
+@keyframes pulse{50%{transform:scale(1.03)}}
+#wrap{display:grid;grid-template-columns:1fr 330px;gap:1rem;padding:1rem}
+@media(max-width:900px){#wrap{grid-template-columns:1fr}}
+nav{display:flex;gap:.4rem;flex-wrap:wrap}nav button.on{background:var(--yel);color:#222}
+#tm{display:flex;gap:.5rem;align-items:center;margin:.7rem 0}
+#timer{font:800 3rem 'Baloo 2';min-width:90px;text-align:center;background:#0d1730;border-radius:14px}#timer.red{color:var(--red)}
+.nums{display:flex;gap:.4rem;flex-wrap:wrap}.n{min-width:3rem}.n.on{background:var(--yel);color:#222}
+.opts{display:grid;grid-template-columns:1fr;gap:.8rem;margin-top:1rem}
+.opt{background:#0d1730;border-radius:14px;padding:.9rem 1.1rem;font-size:clamp(1.1rem,2vw,1.7rem)}.opt b{color:var(--yel);margin-right:.5rem}
+.opts .opt{cursor:pointer}.opt.bad{background:var(--red);text-decoration:line-through}.opt.ok{background:var(--mint);color:#032}.opt.ok b{color:#032}
+.cols{display:grid;grid-template-columns:repeat(8,1fr);gap:.5rem}
+.col{height:clamp(110px,22vh,200px);border-radius:14px;background:#0d1730;border:3px solid #34508a;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:.5rem;cursor:pointer}
+.col .no_{color:var(--mut);font-size:1.1rem}.col .ch{font:800 clamp(2rem,5vw,4.2rem) 'Baloo 2';color:var(--yel)}
+.col.sel{border-color:var(--yel);box-shadow:0 0 0 4px #ffd16644}.col.done{background:var(--mint);border-color:var(--mint)}.col.done .ch{color:#032}
+.rank{display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem;border-radius:12px;cursor:pointer;margin:.3rem 0;background:#0d1730}
+.rank.sel{outline:3px solid var(--yel)}.rank .nm{flex:1;font-weight:700}.rank .pt{font:800 1.6rem 'Baloo 2';color:var(--yel)}
+.wheelwrap{position:relative;width:300px;margin:1rem auto}.ptr{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:2rem;color:var(--red);z-index:2}
+#wheel{width:300px;height:300px;border-radius:50%;position:relative;border:6px solid var(--ink);transition:transform 4s cubic-bezier(.12,.7,.1,1)}
+#wheel span{position:absolute;left:50%;top:50%;font:700 .85rem system-ui;color:#111;width:90px;text-align:center}
+.stroop{font:800 clamp(4rem,14vw,10rem) 'Baloo 2';text-align:center}
+.inv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}.inv .card{text-align:center;margin:0}.inv .em{font-size:3.2rem}
+textarea{width:100%;height:50vh;font-family:monospace;font-size:.8rem}
+small,.mut{color:var(--mut)}
+</style></head><body><div id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ===== 1. CẤU HÌNH: dán firebaseConfig vào đây để chơi qua mạng. Để null = chế độ offline (cùng trình duyệt) ===== */
+const FIREBASE_CONFIG = null;
+/* ví dụ: {apiKey:"...",authDomain:"...",databaseURL:"https://xxx-default-rtdb.firebaseio.com",projectId:"..."} */
+
+/* ===== 2. LỚP ĐỒNG BỘ (Firebase hoặc BroadcastChannel+localStorage) ===== */
+const useFB=!!(FIREBASE_CONFIG&&window.firebase);let fdb;
+if(useFB){firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.database()}
+const TS=()=>useFB?firebase.database.ServerValue.TIMESTAMP:Date.now();
+const LK='gs_local',bc=new BroadcastChannel('gs'),lis=[];let store=JSON.parse(localStorage.getItem(LK)||'{}');
+const ks=p=>p.split('/').filter(Boolean);
+function lget(p){let o=store;for(const x of ks(p)){if(o==null)return null;o=o[x]}return o===undefined?null:o}
+function lset(p,v){const k=ks(p);let o=store;k.slice(0,-1).forEach(x=>{if(typeof o[x]!='object'||o[x]==null)o[x]={};o=o[x]});v==null?delete o[k.at(-1)]:o[k.at(-1)]=v}
+const fire=()=>lis.forEach(([p,cb])=>cb(lget(p)));
+bc.onmessage=()=>{store=JSON.parse(localStorage.getItem(LK)||'{}');fire()};
+const DB={set(p,v){if(useFB)return fdb.ref(p).set(v);lset(p,v);localStorage.setItem(LK,JSON.stringify(store));bc.postMessage(1);fire()},
+ on(p,cb){if(useFB)fdb.ref(p).on('value',s=>cb(s.val()));else{lis.push([p,cb]);cb(lget(p))}}};
+
+/* ===== 3. NGÂN HÀNG CÂU HỎI (Admin sửa được ở tab "Câu hỏi") ===== */
+const DEF={
+r1:[
+{q:"Which device turns handwritten notes on paper into editable digital text?",o:["Smart pen","Stapler","Chalkboard","Ruler"],a:0},
+{q:"How does a smart water bottle help students stay healthy during study hours?",o:["Cools the classroom","Tracks water intake and reminds them to drink","Prints worksheets","Grades tests"],a:1},
+{q:"Which feature of a smartwatch helps students manage a 45-minute study session?",o:["Timer and focus alarm","Projector lens","Paper shredder","Chalk tray"],a:0},
+{q:"How do VR headsets support students in Science or Geography classes?",o:["Makes bags lighter","Provides 3D virtual simulations and environments","Replaces teachers","Erases ink"],a:1},
+{q:"What is a key benefit of an interactive whiteboard in the classroom?",o:["Touch, draw, and move objects directly on screen","Only plays music","Needs no power","No images"],a:0},
+{q:"Why do many students prefer e-readers for reading long reference materials?",o:["Stores many books and adjusts font size/brightness","Heavier than 30 books","No English","Breaks easily"],a:0},
+{q:"What can a smart desk lamp do to protect students' eyes?",o:["Adjusts brightness automatically based on room light","Rings school bell","Locks door","Translates Vietnamese"],a:0},
+{q:"How can a scanning smart pen help when a student reads an English article?",o:["Scans words to show meanings or read pronunciation aloud","Folds paper planes","Measures temperature","Sharpens pencils"],a:0},
+{q:"Which of the following is NOT usually a smart classroom device?",o:["Interactive display","Smart pen","Wooden ruler","Smart projector"],a:2},
+{q:"Why might a teacher ask students to switch smartwatches to \"Class / Focus mode\" during a lesson?",o:["Reduces notification distractions","Charges faster","Makes screen bigger","Cleans glass"],a:0},
+{q:"Modern devices are very ______ because they save time and make learning easier.",o:["convenient","careless","noisy","fragile"],a:0},
+{q:"A smart bottle is useful for ______ how much water you drink daily.",o:["track","tracking","tracked","to tracking"],a:1}],
+r2:[
+{l:"P",q:"First letter of the word meaning \"easy to carry around\"?",a:"Portable",b:"A smart pen is a ______ (practical / painful) study tool.",ba:"Practical"},
+{l:"O",q:"Opposite of \"off\" on a smart device?",a:"On",b:"Turn ______ (on / out) the smart lamp when the room is dark.",ba:"On"},
+{l:"R",q:"A smart pen can ______ (record / erase) voice notes during class.",a:"Record",b:"A smartwatch can ______ (remind / refuse) you to take a break.",ba:"Remind"},
+{l:"T",q:"A smartwatch can set a study ______ (timer / table).",a:"Timer",b:"Touchscreens are a common ______ (technology / tradition) in class.",ba:"Technology"},
+{l:"A",q:"A smart bottle can connect to a phone ______ (app / ant).",a:"App",b:"Some smartwatches give an ______ (alarm / apple) in the morning.",ba:"Alarm"},
+{l:"B",q:"A smart water bottle holds a ______ (beverage / bicycle).",a:"Beverage",b:"Charging a device needs a ______ (battery / blanket).",ba:"Battery"},
+{l:"L",q:"Smart devices support ______ (learning / laughing) at school.",a:"Learning",b:"Smart lamps help protect your ______ (light / eyesight).",ba:"Light"},
+{l:"E",q:"You can ______ (edit / eat) digital notes on a tablet.",a:"Edit",b:"Good apps make studying ______ (easier / harder).",ba:"Easier"}],
+r3:{
+easy:[{q:"Name ONE useful task a smart pen can do in a classroom.",a:"Digitizing notes / scanning & translating words / recording audio notes"},
+{q:"True or False: A smartwatch can help students track time and daily activity.",a:"True"},
+{q:"Why do people use a smart water bottle instead of a normal bottle?",a:"Reminds them to drink water and tracks intake"},
+{q:"Fill in the blank: \"We use smart devices ______ (to study / studied) more effectively.\"",a:"to study"}],
+mid:[{q:"How could a smart pen help a student who writes fast during lectures but forgets details later?",a:"Syncs notes digitally / records or organizes notes easily"},
+{q:"Give ONE way a smartwatch can distract a student AND ONE way it can help them focus.",a:"Distraction: notifications/messages. Focus: timers/alarms/reminders"},
+{q:"If you upgrade a smart water bottle for students, what feature would you add?",a:"Temperature display / break reminder / hydration tracker"},
+{q:"Complete the sentence: \"Schools ______ (have adopted / adopted) more digital tools over the past few years.\"",a:"have adopted"}],
+hard:[{q:"Early reading/scanning tools for learners were pioneered by Ray Kurzweil, while digital note-taking smart pens became famous through brands like Livescribe. Who benefits most from a scanning/note-taking smart pen in class, and why?",a:"Open answer (e.g. students with dyslexia / fast note-takers / language learners)"},
+{q:"Mainstream commercial smartwatches became hugely popular with the Apple Watch (Apple, under Tim Cook), following earlier smartwatches like Pebble. Why is a smartwatch useful for study time management yet sometimes restricted during exams?",a:"Useful: timer/reminders. Restricted: can hold notes, messages, internet access → cheating risk"},
+{q:"Smart hydration bottles gained popularity through products like HidrateSpark (Alex Yang and co-founders; glows/reminds you to drink and syncs with an app). What is one thing a smart bottle CANNOT measure about a person's health?",a:"e.g. blood pressure, heart rate, sleep, body temperature, whether the body is actually hydrated"},
+{q:"Imagine YOU are the inventor creating a brand-new smart classroom item. What problem in your own classroom would you solve first, and who is your target user?",a:"Open answer – judge by clarity of problem + user"}]}};
+let Q=JSON.parse(localStorage.getItem('gs_bank')||'null')||DEF;
+const PTS={easy:200,mid:400,hard:700},LVN={easy:'Dễ',mid:'Trung bình',hard:'Khó'};
+const INV=[["🖊️","Smart pen","Chép tay → chữ số, quét & dịch từ, ghi âm"],["⌚","Smartwatch","Hẹn giờ học, nhắc nghỉ, chế độ Focus"],["💧","Smart bottle","Theo dõi lượng nước, nhắc uống"],["🥽","VR / Bảng tương tác","Mô phỏng 3D, chạm – vẽ – kéo thả"],["💡","Phát minh của nhóm","Mỗi nhóm giới thiệu 1 phút!"]];
+
+/* ===== 4. TIỆN ÍCH CHUNG ===== */
+const $=s=>document.querySelector(s),qs=new URLSearchParams(location.search),role=qs.get('role'),room=(qs.get('room')||'').toUpperCase();
+const R=p=>`rooms/${room}/${p}`;let D={teams:{},state:{turn:0,scores:{}},presses:{}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let AC;function beep(f=880,d=.4){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.3,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const TEAMS={'111':{id:'t1',name:'Tổ 1'},'112':{id:'t2',name:'Tổ 2'},'114':{id:'t4',name:'Tổ 4'}};
+const tids=()=>['t1','t2','t4'];
+function order(){const q=D.state.q||0,wr=D.state.wrong||[];return Object.entries(D.presses||{}).filter(([id,v])=>v.q===q&&!wr.includes(id)).map(([id,v])=>({id,t:v.t})).sort((a,b)=>a.t-b.t)}
+const winner=()=>order()[0]||null,tn=id=>Object.values(TEAMS).find(t=>t.id===id)?.name||'?';
+
+/* ===== 5. LANDING ===== */
+function landing(){
+ const code=Math.random().toString(36).slice(2,6).toUpperCase();
+ $('#app').innerHTML=`<div class="land"><h1>🔔 Inventions for the Classroom</h1><p class="mut">Gameshow lớp 10 – bấm chuông thời gian thực</p>
+ <p>Mã phòng</p><input id="rc" value="${code}" maxlength="8" style="text-transform:uppercase">
+ <div class="row"><button class="pri" onclick="go('admin')">Tôi là Admin / MC</button><button onclick="go('')">Tôi là Người chơi</button></div>
+ <p class="mut">${useFB?'🟢 Đang dùng Firebase (qua mạng).':'🟡 Chế độ offline: chỉ đồng bộ giữa các tab cùng trình duyệt. Xem hướng dẫn để bật Firebase.'}</p></div>`}
+function go(r){const c=$('#rc').value.trim().toUpperCase();if(c)location.search=`?room=${c}${r?'&role='+r:''}`}
+
+/* ===== 6. NGƯỜI CHƠI ===== */
+function player(){
+ let id=localStorage.getItem('gs_'+room);if(!['t1','t2','t4'].includes(id))id=null;
+ const join=()=>{$('#app').innerHTML=`<div class="land"><h1>Phòng ${room}</h1><p>Nhập mã tổ do giáo viên cấp</p><input id="tcode" inputmode="numeric" maxlength="3" placeholder="VD: 111" style="font-size:2rem;text-align:center"><div id="err" style="color:var(--red);min-height:1.5em"></div><button class="pri" style="width:100%;font-size:1.2rem" onclick="doJoin()">Vào chơi</button></div>`};
+ window.doJoin=()=>{const t=TEAMS[$('#tcode').value.trim()];if(!t){$('#err').textContent='Mã không đúng. Hỏi giáo viên nhé!';return}id=t.id;localStorage.setItem('gs_'+room,id);DB.set(R('teams/'+id),{name:t.name,j:TS()});start()};
+ const draw=()=>{const w=winner(),mine=w&&w.id===id,blk=(D.state.wrong||[]).includes(id),sc=D.state.scores?.[id]||0;
+  $('#app').innerHTML=`<div class="center"><div class="hd" style="font-size:1.6rem">${esc(tn(id))}</div><div class="score">${sc} điểm</div></div>
+  <div class="bellwrap"><button id="bell" class="${w?(mine?'win':'lock'):blk?'lock':''}" ${w||blk?'disabled':''}>${blk?'Bạn đã trả lời sai câu này':!w?'BẤM!':mine?'🎉 Bạn nhanh nhất!':'Đội '+esc(tn(w.id))+' đã giành quyền bấm chuông trước!'}</button>
+  <div class="mut center">${blk?'Nhường tổ khác – chờ câu tiếp theo…':!w?'Sẵn sàng – bấm thật nhanh!':mine?'Giơ tay trả lời!':'Chờ Admin mở khóa lượt mới…'}</div></div>`;
+  const b=$('#bell');b.onclick=()=>{if(winner()||(D.state.wrong||[]).includes(id))return;navigator.vibrate?.(80);DB.set(R('presses/'+id),{turn:D.state.turn||0,q:D.state.q||0,t:TS()})}};
+ const start=()=>{DB.on(R('teams'),v=>{D.teams=v||{};draw()});DB.on(R('state'),v=>{D.state=v||{turn:0,scores:{}};draw()});DB.on(R('presses'),v=>{D.presses=v||{};draw()})};
+ id?start():join();
+}
+
+/* ===== 7. ADMIN ===== */
+const U={tab:'intro',i1:0,rev:0,sel:null,done:Array(8).fill(0),bk:0,lv:'easy',i3:0,cur:null,sign:1,lastW:'',cr:null,hid:1,sw:null};
+const TABS=[['intro','Giới thiệu'],['r1','Chặng 1'],['r2','Chặng 2'],['r3','Chặng 3'],['pun','Hình phạt vui'],['end','Tổng kết'],['edit','Câu hỏi']];
+let tv=null,tl=0;
+function T(s){clearInterval(tv);tl=s;tick();tv=setInterval(()=>{tl--;tick();if(tl<=0){clearInterval(tv);beep(300,1)}},1000)}
+function tick(){const e=$('#timer');e.textContent=Math.max(tl,0);e.className=tl>0&&tl<=5?'red':''}
+const save=()=>DB.set(R('state'),D.state);
+function ptsTo(id,n,sg){D.state.scores=D.state.scores||{};D.state.scores[id]=(D.state.scores[id]||0)+n*(sg||1);save()}
+function pts(n){if(!U.cur)return alert('Hãy bấm chọn một tổ ở hàng "Tổ đang chấm" trước.');ptsTo(U.cur,n,U.sign)}
+const tb=n=>tids().map(id=>`<button class="ok" onclick="ptsTo('${id}',${n})">+${n} ${tn(id)}</button>`).join('')
+function newTurn(){D.state.turn=(D.state.turn||0)+1;D.state.q=(D.state.q||0)+1;D.state.wrong=[];U.cur=null;save()}
+function reopen(){const w=winner();if(w){D.state.wrong=[...(D.state.wrong||[]),w.id];U.cur=null;save()}}
+const blocked=id=>(D.state.wrong||[]).includes(id);
+function press(i){const id=tids()[i];if(id&&!winner()&&!blocked(id))DB.set(R('presses/'+id),{turn:D.state.turn||0,q:D.state.q||0,t:TS()})}
+
+function admin(){
+ const link=location.origin+location.pathname+'?room='+room;
+ $('#app').innerHTML=`<div id="top"><div id="banner"></div></div><div id="wrap"><main><div id="nav"></div>
+ <div id="pick" class="row"></div><div id="tm"><span id="timer">0</span>${[15,20,45,60].map(s=>`<button onclick="T(${s})">${s}s</button>`).join('')}<button onclick="clearInterval(tv);tl=0;tick()">Dừng</button></div><div id="view"></div></main>
+ <aside><div class="card"><b>Phòng ${room}</b><br><small>Người chơi mở: ${esc(link)}</small><br><img alt="" width="120" height="120" style="margin-top:.4rem;border-radius:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(link)}" onerror="this.remove()"></div>
+ <div class="row"><button class="no" onclick="reopen()">❌ Sai → cho tổ khác bấm</button><button class="pri" onclick="newTurn()">🔓 Câu mới – mở cho tất cả (Space)</button></div><div id="side"></div></aside></div>`;
+ DB.on(R('teams'),v=>{D.teams=v||{};side()});
+ DB.on(R('state'),v=>{D.state=v||{};D.state.turn=D.state.turn||0;D.state.q=D.state.q||0;D.state.scores=D.state.scores||{};side()});
+ DB.on(R('presses'),v=>{D.presses=v||{};side()});
+ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();newTurn()}else if(/^[1-9]$/.test(e.key))press(+e.key-1)});
+ main();
+}
+function side(){
+ const w=winner(),key=w?w.id+'|'+D.state.q+'|'+(D.state.wrong||[]).length:'',b=$('#banner');if(!b)return;
+ if(key!==U.lastW){U.lastW=key;if(w){beep(988,.5);setTimeout(()=>beep(1318,.6),250);U.cur=w.id}}
+ const o=order(),used=tids().filter(i=>blocked(i)).map(tn);
+ b.className=w?'hit':'';
+ b.innerHTML=w?`🔔 ${esc(tn(w.id))} bấm chuông đầu tiên!${o.length>1?`<div style="font-size:1rem;font-weight:400">${o.map((x,i)=>`${i+1}. ${esc(tn(x.id))} (+${((x.t-o[0].t)/1000).toFixed(2)}s)`).join(' &nbsp; ')}</div>`:''}`:'Đang chờ bấm chuông… <small>(phím 1-3 = bấm thay tổ)</small>'+(used.length?`<div style="font-size:1rem;font-weight:400">Đã trả lời sai (bị khóa câu này): ${used.join(', ')}</div>`:'');
+ const ids=tids().sort((a,b)=>(D.state.scores[b]||0)-(D.state.scores[a]||0));
+ $('#side').innerHTML=`<div class="card"><div class="hd" style="font-size:1.4rem">🏆 Bảng xếp hạng</div>${ids.map((id,i)=>`<div class="rank ${U.cur===id?'sel':''}" style="flex-wrap:wrap" onclick="U.cur='${id}';side()"><span>${D.teams[id]?'🟢':'⚪'}</span><span class="nm">${i+1}. ${esc(tn(id))}</span><span class="pt">${D.state.scores[id]||0}</span><div class="row" style="width:100%;margin:.2rem 0 0;gap:.3rem">${[100,200,400,700,800].map(n=>`<button style="padding:.3em .55em" onclick="event.stopPropagation();ptsTo('${id}',${n},U.sign)">${U.sign>0?'+':'−'}${n}</button>`).join('')}</div></div>`).join('')}
+ <p class="mut">Tổ đang chọn: <b style="color:var(--yel)">${U.cur?esc(tn(U.cur)):'—'}</b></p>
+ <div class="row"><button class="${U.sign>0?'ok':'no'}" onclick="U.sign*=-1;side()">${U.sign>0?'CỘNG (+)':'TRỪ (−)'}</button></div>
+ <div class="row">${[100,200,400,700,800].map(n=>`<button onclick="pts(${n})">${U.sign>0?'+':'−'}${n}</button>`).join('')}</div>
+ <div class="row"><input id="cp" type="number" style="width:90px" placeholder="điểm"><button onclick="pts(+$('#cp').value||0)">Áp dụng</button></div></div>`;
+ const pk=$('#pick');if(pk)pk.innerHTML='<b>Tổ đang chấm:</b>'+tids().map(id=>`<button class="${U.cur===id?'pri':''}" onclick="U.cur='${id}';side()">${tn(id)}</button>`).join('')+(U.cur?'':' <span style="color:var(--red)">⚠ chưa chọn tổ</span>');
+ document.querySelectorAll('.cn').forEach(e=>e.textContent=U.cur?tn(U.cur):'(chọn tổ)');
+}
+function main(){
+ $('#nav').innerHTML=`<nav>${TABS.map(([k,n])=>`<button class="${U.tab===k?'on':''}" onclick="U.tab='${k}';main()">${n}</button>`).join('')}</nav>`;
+ $('#view').innerHTML=({intro,r1,r2,r3,pun,end,edit})[U.tab]();
+ if(U.tab==='pun')stroopNext();
+ side();
+}
+const set=(k,v)=>{U[k]=v;main()};
+
+function intro(){return `<h2>Các phát minh cho lớp học thông minh</h2><div class="inv">${INV.map(([e,n,d])=>`<div class="card"><div class="em">${e}</div><div class="hd" style="font-size:1.4rem">${n}</div><small>${d}</small></div>`).join('')}</div>`}
+
+function r1(){const q=Q.r1[U.i1];return `<h2 class="hd">Chặng 1 – Bấm chuông + Vòng quay</h2><div class="nums">${Q.r1.map((_,i)=>`<button class="n ${i==U.i1?'on':''}" onclick="goQ(${i})">${i+1}</button>`).join('')}</div>
+ <div class="card"><div class="big">${esc(q.q)}</div><div class="opts">${q.o.map((o,i)=>`<div class="opt ${U.rev&&i==q.a?'ok':''} ${(U.bad||[]).includes(i)?'bad':''}" onclick="pick(${i})"><b>${'ABCD'[i]}</b>${esc(o)}</div>`).join('')}</div></div>
+ <div id="r1msg" class="big" style="color:var(--yel);min-height:1.4em"></div>
+ <div class="row"><button onclick="revealAns()">👁 Hiện đáp án</button><button onclick="nextQ()">➡️ Câu tiếp</button></div>
+ <small class="mut">Chỉ cần bấm vào đáp án tổ trả lời. Đúng → tự quay và cộng điểm cho tổ bấm nhanh nhất hợp lệ. Sai → tổ đó bị khóa, tổ khác được trả lời.</small>${wheelHTML()}`}
+function goQ(i){U.i1=i;U.rev=0;U.bad=[];U.aw=0;wres='';newTurn();main()}
+function nextQ(){goQ((U.i1+1)%Q.r1.length)}
+function revealAns(){U.rev=1;document.querySelectorAll('.opt')[Q.r1[U.i1].a]?.classList.add('ok')}
+function pick(i){const q=Q.r1[U.i1],w=winner(),m=$('#r1msg');if(U.aw)return;
+ if(!w){m.textContent='⏳ Chưa có tổ nào bấm chuông hợp lệ.';return}
+ const el=document.querySelectorAll('.opt')[i];
+ if(i===q.a){U.aw=1;U.rev=1;el.classList.add('ok');m.textContent=`✅ ${tn(w.id)} trả lời đúng! Đang quay…`;spin(w.id)}
+ else{if((U.bad||[]).includes(i))return;U.bad=[...(U.bad||[]),i];el.classList.add('bad');
+  D.state.wrong=[...(D.state.wrong||[]),w.id];save();
+  if(D.state.wrong.length>=3){U.aw=1;revealAns();m.textContent='❌ Cả 3 tổ đều sai.'}
+  else m.textContent=`❌ ${tn(w.id)} sai – bị khóa câu này. Chờ tổ khác bấm chuông.`}}
+
+const WS=[100,200,300,'🎁 Thử thách',0,150,250,'Quay lại +100'],WC=['#ffd166','#06d6a0','#ef476f','#8ecae6','#fff8e7','#f4a261','#b8f2e6','#cdb4db'];let rot=0,wres='';
+function wheelHTML(){return `<div class="wheelwrap"><div class="ptr">▼</div><div id="wheel" style="transform:rotate(${rot}deg);background:conic-gradient(${WC.map((c,i)=>`${c} ${i*45}deg ${(i+1)*45}deg`).join(',')})">${WS.map((s,i)=>`<span style="transform:translate(-50%,-50%) rotate(${i*45+22.5}deg) translateY(-105px)">${s}</span>`).join('')}</div></div><div id="wres" class="center big" style="color:var(--yel)">${wres}</div>`}
+function spin(tid){const i=Math.floor(Math.random()*8);rot+=1800+((((360-(i+.5)*45-rot%360)%360)+360)%360);wres='';const wl=$('#wheel');if(wl){wl.style.transform=`rotate(${rot}deg)`;$('#wres').textContent=''}beep(500,.1);
+ setTimeout(()=>{const v=WS[i];let t;
+  if(typeof v==='number'){if(v)ptsTo(tid,v);t=v?`+${v} điểm cho ${tn(tid)}!`:'Không được điểm 😅'}
+  else if(i===3)t='🎁 Thử thách! (xem tab Hình phạt vui)';
+  else{ptsTo(tid,100);t=`+100 điểm cho ${tn(tid)} – quay lại!`;setTimeout(()=>spin(tid),1800)}
+  wres=t;const e=$('#wres');if(e)e.textContent=t;beep(1046,.5)},4100)}
+
+function r2(){const q=Q.r2[U.sel];const all=U.done.every(x=>x);
+ return `<h2 class="hd">Chặng 2 – Từ khóa bí mật (8 chữ cái)</h2><div class="cols">${Q.r2.map((c,i)=>`<div class="col ${U.sel===i?'sel':''} ${U.done[i]?'done':''}" onclick="U.bk=0;U.rev=0;set('sel',${i})"><span class="no_">${i+1}</span><span class="ch">${U.done[i]?c.l:'?'}</span><span></span></div>`).join('')}</div>
+ ${q?`<div class="card"><small class="mut">Câu ${U.sel+1} ${U.bk?'(câu dự phòng)':''}</small><div class="big">${esc(U.bk?q.b:q.q)}</div>${U.rev?`<div class="big" style="color:var(--mint)">→ ${esc(U.bk?q.ba:q.a)}</div>`:''}</div>
+ <div class="row"><button class="ok" onclick="r2ok()">✅ Đúng +100 cho <span class="cn"></span> (mở chữ)</button><button class="no" onclick="set('bk',1)">❌ Sai → câu dự phòng</button><button onclick="set('rev',!U.rev)">👁 Đáp án</button></div>`:'<p class="mut">Tổ điểm cao nhất Chặng 1 chọn cột trước, rồi luân phiên.</p>'}
+ <div class="card"><div class="hd">Đoán từ khóa</div><div class="row"><button class="ok" onclick="kw(1)">🏁 <span class="cn"></span> đoán đúng từ khóa +800</button><button class="no" onclick="kw(0)">Đoán sai: 0đ, mất lượt kế</button></div><div id="kwmsg" class="big"></div></div>`}
+function r2ok(){pts(100);U.done[U.sel]=1;U.sel=null;U.bk=0;main()}
+function kw(ok){if(ok){pts(800);U.done=U.done.map(()=>1);main();beep(1318,.8)}else{const n=U.cur?tn(U.cur):'Tổ đó';$('#kwmsg').textContent=`❌ ${n} mất lượt kế tiếp.`;beep(200,.8)}}
+
+function r3(){const L=Q.r3[U.lv],q=L[U.i3]||L[0];
+ return `<h2 class="hd">Chặng 3 – Chọn độ khó</h2><div class="row">${Object.keys(PTS).map(k=>`<button class="${U.lv===k?'pri':''}" onclick="U.i3=0;U.rev=0;set('lv','${k}')">${LVN[k]} (+${PTS[k]})</button>`).join('')}</div>
+ <div class="nums">${L.map((_,i)=>`<button class="n ${i==U.i3?'on':''}" onclick="U.rev=0;set('i3',${i})">${i+1}</button>`).join('')}</div>
+ <div class="card"><div class="big">${esc(q.q)}</div>${U.rev?`<div class="big" style="color:var(--mint);margin-top:1rem">→ ${esc(q.a)}</div>`:''}</div>
+ <div class="row"><button class="pri" onclick="set('rev',!U.rev)">👁 Hiện / Ẩn đáp án</button><button class="ok" onclick="pts(${PTS[U.lv]})">✅ Đúng +${PTS[U.lv]} cho <span class="cn"></span></button><button onclick="T(45)">⏱ 45s</button><button onclick="T(60)">⏱ 60s</button></div>`}
+
+const CRE=['Cat','Elephant','Butterfly','Dog','Frog','Monkey','Duck','Snake','Spider','Fish','Rabbit','Bird'],SC=[['RED','#e11d48'],['BLUE','#2563eb'],['GREEN','#16a34a'],['YELLOW','#facc15'],['ORANGE','#f97316'],['PURPLE','#9333ea']];let auto=null;
+function pun(){return `<div class="card"><div class="hd" style="font-size:1.5rem">1) Xếp cốc giấy – 15 giây</div><button class="pri" onclick="T(15)">▶ Bắt đầu 15s</button> <small>Cốc đổ hoặc hết giờ thì dừng. Càng nhiều cốc đứng vững càng nhiều thưởng.</small></div>
+ <div class="card"><div class="hd" style="font-size:1.5rem">2) Miêu tả sinh vật – 60 giây</div><div class="row"><button onclick="U.cr=CRE[Math.floor(Math.random()*CRE.length)];U.hid=1;main()">🎲 Bốc ngẫu nhiên</button><button onclick="U.hid=!U.hid;main()">${U.hid?'👁 Hiện':'🙈 Ẩn'} cho người làm đề</button><button class="pri" onclick="T(60)">▶ 60s</button></div>
+ <div class="big">${U.cr?(U.hid?'••••••':U.cr):'Chưa bốc'}</div><small>Chỉ được chốt đáp án 1 lần trong lượt.</small></div>
+ <div class="card"><div class="hd" style="font-size:1.5rem">3) Stroop – đọc MÀU của chữ</div><div id="stroop" class="stroop"></div><div class="row"><button class="pri" onclick="stroopNext()">Từ tiếp</button><button onclick="stroopAuto()">${auto?'⏹ Dừng':'▶ Tự chạy (2s)'}</button></div></div>`}
+function stroopNext(){const e=$('#stroop');if(!e){clearInterval(auto);auto=null;return}const w=SC[Math.floor(Math.random()*6)];let c;do{c=SC[Math.floor(Math.random()*6)]}while(c===w);e.textContent=w[0];e.style.color=c[1]}
+function stroopAuto(){if(auto){clearInterval(auto);auto=null}else auto=setInterval(stroopNext,2000);main()}
+
+function end(){const rate=U.rate||100,ids=tids().sort((a,b)=>(D.state.scores[b]||0)-(D.state.scores[a]||0));
+ return `<h2>🍬 Quy đổi điểm sang bánh/kẹo</h2><div class="row">Mỗi <input type="number" value="${rate}" style="width:90px" onchange="U.rate=+this.value||100;main()"> điểm = 1 phần quà</div>
+ ${ids.map((id,i)=>`<div class="card big">${i+1}. ${esc(tn(id))} — ${D.state.scores[id]||0} điểm → <b style="color:var(--yel)">${Math.floor((D.state.scores[id]||0)/rate)} phần quà</b></div>`).join('')||'<p class="mut">Chưa có tổ.</p>'}
+ <div class="row"><button class="no" onclick="if(confirm('Đặt lại toàn bộ điểm về 0?')){D.state.scores={};save()}">Reset điểm</button></div>`}
+
+function edit(){return `<h2>Sửa ngân hàng câu hỏi (JSON)</h2><p class="mut">Thêm / sửa / xóa trực tiếp rồi bấm Lưu. r1: câu trắc nghiệm (a = vị trí đáp án đúng, 0–3) · r2: 8 cột PORTABLE · r3: easy / mid / hard.</p>
+ <textarea id="bank">${esc(JSON.stringify(Q,null,1))}</textarea><div class="row"><button class="ok" onclick="saveBank()">💾 Lưu</button><button class="no" onclick="if(confirm('Khôi phục câu hỏi mặc định?')){localStorage.removeItem('gs_bank');Q=DEF;main()}">Khôi phục mặc định</button></div>`}
+function saveBank(){try{const j=JSON.parse($('#bank').value);if(!j.r1||j.r2?.length!==8||!j.r3)throw Error('Cần r1, r2 (đúng 8 câu), r3');Q=j;localStorage.setItem('gs_bank',JSON.stringify(j));U.i1=0;U.i3=0;alert('Đã lưu!')}catch(e){alert('Lỗi JSON: '+e.message)}}
+
+/* ===== 8. KHỞI ĐỘNG ===== */
+if(!room)landing();else if(role==='admin')admin();else player();
+</script></body></html>
